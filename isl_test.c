@@ -1567,12 +1567,13 @@ static int test_simple_hull(struct isl_ctx *ctx)
 	return 0;
 }
 
-void test_convex_hull_case(struct isl_ctx *ctx, const char *name)
+static isl_stat test_convex_hull_case(isl_ctx *ctx, const char *name)
 {
 	char *filename;
 	FILE *input;
 	struct isl_basic_set *bset1, *bset2;
 	struct isl_set *set;
+	isl_bool equal;
 
 	filename = get_filename(ctx, name, "polylib");
 	assert(filename);
@@ -1587,13 +1588,20 @@ void test_convex_hull_case(struct isl_ctx *ctx, const char *name)
 
 	bset2 = isl_basic_set_read_from_file(ctx, input);
 
-	assert(isl_basic_set_is_equal(bset1, bset2) == 1);
+	equal = isl_basic_set_is_equal(bset1, bset2);
 
 	isl_basic_set_free(bset1);
 	isl_basic_set_free(bset2);
 	free(filename);
 
 	fclose(input);
+
+	if (equal < 0)
+		return isl_stat_error;
+	if (!equal)
+		isl_die(ctx, isl_error_unknown,
+			"unexpected convex hull", return isl_stat_error);
+	return isl_stat_ok;
 }
 
 struct {
@@ -1650,7 +1658,8 @@ static int test_convex_hull_algo(isl_ctx *ctx, int convex)
 	ctx->opt->convex = convex;
 
 	for (i = 0; i < ARRAY_SIZE(convex_cases); ++i)
-		test_convex_hull_case(ctx, convex_cases[i]);
+		if (test_convex_hull_case(ctx, convex_cases[i]) < 0)
+			return -1;
 
 	for (i = 0; i < ARRAY_SIZE(convex_hull_tests); ++i) {
 		isl_set *set1, *set2;
