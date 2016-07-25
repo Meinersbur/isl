@@ -390,6 +390,13 @@ static void test_conversion(isl::ctx ctx)
 static void test_affine_hull(isl::ctx ctx)
 {
 	C(&isl::set::affine_hull, {
+	/* Check that isl_map_affine_hull is not confused by
+	 * any reordering of divs.
+	 */
+	{ "{ [a, b, c, 0] : exists (e0 = [(b)/32], e1 = [(c)/32]: "
+				"32e0 = b and 32e1 = c); "
+	    "[a, 0, c, 0] : exists (e0 = [(c)/32]: 32e0 = c) }",
+	  "{ [a, b, c, 0] : b mod 32 = 0 and c mod 32 = 0 }" },
 	{ "{ [a] : exists e0, e1, e2: 32e1 = 31 + 31a + 31e0 and "
 			"32e2 = 31 + 31e0 }",
 	  "{ [a] : exists e : a = 32 e }" },
