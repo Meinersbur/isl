@@ -4451,29 +4451,6 @@ __isl_give isl_set *isl_set_intersect(__isl_take isl_set *set1,
 					      set_to_map(set2)));
 }
 
-/* map_intersect_internal accepts intersections
- * with parameter domains, so we can just call that function.
- */
-__isl_give isl_map *isl_map_intersect_params(__isl_take isl_map *map,
-	__isl_take isl_set *params)
-{
-	isl_map_align_params_set(&map, &params);
-	if (isl_set_check_is_params(params) < 0)
-		goto error;
-
-	return map_intersect_internal(map, params);
-error:
-	isl_map_free(map);
-	isl_set_free(params);
-	return NULL;
-}
-
-__isl_give isl_set *isl_set_intersect_params(__isl_take isl_set *set,
-		__isl_take isl_set *params)
-{
-	return isl_map_intersect_params(set, params);
-}
-
 __isl_give isl_basic_map *isl_basic_map_reverse(__isl_take isl_basic_map *bmap)
 {
 	isl_space *space;
@@ -8904,6 +8881,29 @@ static __isl_give isl_map *map_intersect_set(__isl_take isl_map *map,
 	isl_map_free(map);
 	isl_set_free(set);
 	return result;
+}
+
+/* map_intersect_internal accepts intersections
+ * with parameter domains, so we can just call that function.
+ */
+__isl_give isl_map *isl_map_intersect_params(__isl_take isl_map *map,
+	__isl_take isl_set *params)
+{
+	isl_map_align_params_set(&map, &params);
+	if (isl_set_check_is_params(params) < 0)
+		goto error;
+
+	return map_intersect_internal(map, params);
+error:
+	isl_map_free(map);
+	isl_set_free(params);
+	return NULL;
+}
+
+__isl_give isl_set *isl_set_intersect_params(__isl_take isl_set *set,
+		__isl_take isl_set *params)
+{
+	return isl_map_intersect_params(set, params);
 }
 
 __isl_give isl_map *isl_map_intersect_range(__isl_take isl_map *map,
