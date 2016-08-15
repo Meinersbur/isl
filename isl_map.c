@@ -4260,14 +4260,14 @@ __isl_give isl_basic_set *isl_basic_set_intersect(
 
 /* Intersect the parameter domain of "bmap" with "bset".
  *
- * isl_basic_map_intersect handles this as a special case.
+ * isl_basic_map_intersect_domain handles this as a special case.
  */
 __isl_give isl_basic_map *isl_basic_map_intersect_params(
 	__isl_take isl_basic_map *bmap, __isl_take isl_basic_set *bset)
 {
 	if (isl_basic_set_check_is_params(bset) < 0)
 		bset = isl_basic_set_free(bset);
-	return isl_basic_map_intersect(bmap, bset);
+	return isl_basic_map_intersect_domain(bmap, bset);
 }
 
 __isl_give isl_basic_set *isl_basic_set_intersect_params(
