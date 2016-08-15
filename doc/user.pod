@@ -305,6 +305,18 @@ of the pointer has been changed.
 
 =back
 
+=head3 Changes since isl-0.28
+
+=over
+
+=item * Even though never explicitly documented,
+C<isl_basic_map_intersect> and C<isl_basic_set_intersect> were
+also capable of intersecting a binary relation or set with a parameter domain.
+This is no longer the case.  Use C<isl_basic_map_intersect_params> and
+C<isl_basic_set_intersect_params> instead.
+
+=back
+
 =head1 License
 
 C<isl> is released under the MIT license.

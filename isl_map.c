@@ -4189,24 +4189,8 @@ __isl_give isl_basic_map *isl_basic_map_intersect(
 	__isl_take isl_basic_map *bmap1, __isl_take isl_basic_map *bmap2)
 {
 	struct isl_vec *sample = NULL;
-	isl_space *space1, *space2;
-	isl_size dim1, dim2, nparam1, nparam2;
 
-	if (isl_basic_map_check_equal_params(bmap1, bmap2) < 0)
-		goto error;
-	space1 = isl_basic_map_peek_space(bmap1);
-	space2 = isl_basic_map_peek_space(bmap2);
-	dim1 = isl_space_dim(space1, isl_dim_all);
-	dim2 = isl_space_dim(space2, isl_dim_all);
-	nparam1 = isl_space_dim(space1, isl_dim_param);
-	nparam2 = isl_space_dim(space2, isl_dim_param);
-	if (dim1 < 0 || dim2 < 0 || nparam1 < 0 || nparam2 < 0)
-		goto error;
-	if (dim1 == nparam1 && dim2 != nparam2)
-		return isl_basic_map_intersect(bmap2, bmap1);
-
-	if (dim2 != nparam2 &&
-	    isl_basic_map_check_equal_space(bmap1, bmap2) < 0)
+	if (isl_basic_map_check_equal_space(bmap1, bmap2) < 0)
 		goto error;
 
 	if (isl_basic_map_plain_is_empty(bmap1)) {
