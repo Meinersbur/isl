@@ -8883,17 +8883,20 @@ static __isl_give isl_map *map_intersect_set(__isl_take isl_map *map,
 	return result;
 }
 
-/* map_intersect_internal accepts intersections
- * with parameter domains, so we can just call that function.
+/* Intersect the parameter domain of "map" with "params".
  */
 __isl_give isl_map *isl_map_intersect_params(__isl_take isl_map *map,
 	__isl_take isl_set *params)
 {
+	isl_space *space;
+
 	isl_map_align_params_set(&map, &params);
 	if (isl_set_check_is_params(params) < 0)
 		goto error;
 
-	return map_intersect_internal(map, params);
+	space = isl_map_get_space(map);
+	return map_intersect_set(map, space, params,
+				&isl_basic_map_intersect_params);
 error:
 	isl_map_free(map);
 	isl_set_free(params);
