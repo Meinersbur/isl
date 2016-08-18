@@ -4345,37 +4345,32 @@ error:
 	return NULL;
 }
 
-/* map2 may be either a parameter domain or a map living in the same
- * space as map1.
+/* Intersect "map1" with "map2", assuming their parameters have been aligned.
  */
-static __isl_give isl_map *map_intersect_internal(__isl_take isl_map *map1,
+static __isl_give isl_map *map_intersect(__isl_take isl_map *map1,
 	__isl_take isl_map *map2)
 {
 	unsigned flags = 0;
 	isl_bool equal;
 	isl_map *result;
 	int i, j;
-	isl_size dim2, nparam2;
 
-	if (!map1 || !map2)
+	if (isl_map_check_equal_space(map1, map2) < 0)
 		goto error;
 
-	if ((isl_map_plain_is_empty(map1) ||
-	     isl_map_plain_is_universe(map2)) &&
-	    isl_space_is_equal(map1->dim, map2->dim)) {
+	if (isl_map_plain_is_empty(map1) ||
+	     isl_map_plain_is_universe(map2)) {
 		isl_map_free(map2);
 		return map1;
 	}
-	if ((isl_map_plain_is_empty(map2) ||
-	     isl_map_plain_is_universe(map1)) &&
-	    isl_space_is_equal(map1->dim, map2->dim)) {
+	if (isl_map_plain_is_empty(map2) ||
+	     isl_map_plain_is_universe(map1)) {
 		isl_map_free(map1);
 		return map2;
 	}
 
 	if (is_convex_no_locals(map1) == isl_bool_true &&
 	    is_convex_no_locals(map2) == isl_bool_true &&
-	    isl_space_is_equal(map1->dim, map2->dim) &&
 	    (map1->p[0]->n_eq + map1->p[0]->n_ineq == 1 ||
 	     map2->p[0]->n_eq + map2->p[0]->n_ineq == 1))
 		return map_intersect_add_constraint(map1, map2);
@@ -4387,14 +4382,6 @@ static __isl_give isl_map *map_intersect_internal(__isl_take isl_map *map1,
 		isl_map_free(map2);
 		return map1;
 	}
-
-	dim2 = isl_map_dim(map2, isl_dim_all);
-	nparam2 = isl_map_dim(map2, isl_dim_param);
-	if (dim2 < 0 || nparam2 < 0)
-		goto error;
-	if (dim2 != nparam2)
-		isl_assert(map1->ctx,
-			    isl_space_is_equal(map1->dim, map2->dim), goto error);
 
 	if (ISL_F_ISSET(map1, ISL_MAP_DISJOINT) &&
 	    ISL_F_ISSET(map2, ISL_MAP_DISJOINT))
@@ -4419,18 +4406,6 @@ static __isl_give isl_map *map_intersect_internal(__isl_take isl_map *map1,
 	isl_map_free(map1);
 	isl_map_free(map2);
 	return result;
-error:
-	isl_map_free(map1);
-	isl_map_free(map2);
-	return NULL;
-}
-
-static __isl_give isl_map *map_intersect(__isl_take isl_map *map1,
-	__isl_take isl_map *map2)
-{
-	if (isl_map_check_equal_space(map1, map2) < 0)
-		goto error;
-	return map_intersect_internal(map1, map2);
 error:
 	isl_map_free(map1);
 	isl_map_free(map2);
