@@ -385,6 +385,17 @@ static void test_conversion(isl::ctx ctx)
 	});
 }
 
+/* Perform some basic affine hull tests.
+ */
+static void test_affine_hull(isl::ctx ctx)
+{
+	C(&isl::set::affine_hull, {
+	{ "{ [a] : exists e0, e1, e2: 32e1 = 31 + 31a + 31e0 and "
+			"32e2 = 31 + 31e0 }",
+	  "{ [a] : exists e : a = 32 e }" },
+	});
+}
+
 /* Perform some basic preimage tests.
  */
 static void test_preimage(isl::ctx ctx)
@@ -1119,6 +1130,7 @@ static std::vector<std::pair<const char *, void (*)(isl::ctx)>> tests =
 {
 	{ "space", &test_space },
 	{ "conversion", &test_conversion },
+	{ "affine hull", &test_affine_hull },
 	{ "preimage", &test_preimage },
 	{ "fixed power", &test_fixed_power },
 	{ "box hull", &test_box_hull },
