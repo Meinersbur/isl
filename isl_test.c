@@ -1622,28 +1622,35 @@ struct {
 			    "5c <= 6 - a - 3b }" },
 };
 
+/* Base names of files containing convex hull test cases.
+ */
+static const char *convex_cases[] = {
+	"convex0",
+	"convex1",
+	"convex2",
+	"convex3",
+	"convex4",
+	"convex5",
+	"convex6",
+	"convex7",
+	"convex8",
+	"convex9",
+	"convex10",
+	"convex11",
+	"convex12",
+	"convex13",
+	"convex14",
+	"convex15",
+};
+
 static int test_convex_hull_algo(isl_ctx *ctx, int convex)
 {
 	int i;
 	int orig_convex = ctx->opt->convex;
 	ctx->opt->convex = convex;
 
-	test_convex_hull_case(ctx, "convex0");
-	test_convex_hull_case(ctx, "convex1");
-	test_convex_hull_case(ctx, "convex2");
-	test_convex_hull_case(ctx, "convex3");
-	test_convex_hull_case(ctx, "convex4");
-	test_convex_hull_case(ctx, "convex5");
-	test_convex_hull_case(ctx, "convex6");
-	test_convex_hull_case(ctx, "convex7");
-	test_convex_hull_case(ctx, "convex8");
-	test_convex_hull_case(ctx, "convex9");
-	test_convex_hull_case(ctx, "convex10");
-	test_convex_hull_case(ctx, "convex11");
-	test_convex_hull_case(ctx, "convex12");
-	test_convex_hull_case(ctx, "convex13");
-	test_convex_hull_case(ctx, "convex14");
-	test_convex_hull_case(ctx, "convex15");
+	for (i = 0; i < ARRAY_SIZE(convex_cases); ++i)
+		test_convex_hull_case(ctx, convex_cases[i]);
 
 	for (i = 0; i < ARRAY_SIZE(convex_hull_tests); ++i) {
 		isl_set *set1, *set2;
