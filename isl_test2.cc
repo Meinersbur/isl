@@ -122,6 +122,12 @@ struct ternary {
  * If the objects are boolean values, then compare them directly.
  */
 template <typename T, typename std::decay<decltype(
+	std::declval<T>().eq(std::declval<T>()))>::type = true>
+static bool is_equal(const T &a, const T &b)
+{
+	return a.eq(b);
+}
+template <typename T, typename std::decay<decltype(
 	std::declval<T>().is_equal(std::declval<T>()))>::type = true>
 static bool is_equal(const T &a, const T &b)
 {
@@ -318,6 +324,29 @@ static void test_space(isl::ctx ctx)
 	C(&isl::space::params, {
 	{ "{ A[] -> B[] }", "{ : }" },
 	{ "{ A[C[] -> D[]] -> B[E[] -> F[]] }", "{ : }" },
+	});
+}
+
+/* Perform some basic tests extracting constant terms from affine expressions.
+ */
+static void test_constant(isl::ctx ctx)
+{
+	C(&isl::aff::constant_val, {
+	{ "{ [x] -> [x + 1] }",
+	  "1" },
+	{ "[x] -> { [x + 1] }",
+	  "1" },
+	{ "[n] -> { [x] -> [2n + x + 2] }",
+	  "2" },
+	});
+
+	C(&isl::multi_aff::constant_multi_val, {
+	{ "{ [x] -> T[x + 1, x + 2] }",
+	  "{ T[1, 2] }" },
+	{ "[x] -> { T[x + 1, x + 2] }",
+	  "{ T[1, 2] }" },
+	{ "[n] -> { [x] -> T[2n + x + 1, n + 2x + 2] }",
+	  "{ T[1, 2] }" },
 	});
 }
 
@@ -1136,6 +1165,7 @@ static void test_id_set(isl::ctx ctx)
 static std::vector<std::pair<const char *, void (*)(isl::ctx)>> tests =
 {
 	{ "space", &test_space },
+	{ "constant", &test_constant },
 	{ "conversion", &test_conversion },
 	{ "affine hull", &test_affine_hull },
 	{ "preimage", &test_preimage },
