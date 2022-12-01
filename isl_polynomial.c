@@ -2578,7 +2578,7 @@ static __isl_give isl_qpolynomial *reduce_divs(__isl_take isl_qpolynomial *qp)
 	for (i = 0; i < n_div; ++i)
 		mat = isl_mat_set_element_si(mat, i, o_div + i, 1);
 
-	for (i = 0; i < qp->div->n_row; ++i) {
+	for (i = 0; i < n_div; ++i) {
 		normalize_div(qp, i);
 		reduce_div(qp, i, &mat);
 		if (needs_invert(qp->div, i)) {
