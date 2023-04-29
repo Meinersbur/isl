@@ -1823,16 +1823,16 @@ struct isl_apply_fold_data {
 static isl_stat pw_qpolynomial_fold_apply(
 	__isl_take isl_pw_qpolynomial_fold *pwf, void *user)
 {
-	isl_space *map_dim;
-	isl_space *pwf_dim;
+	isl_space *map_space;
+	isl_space *pwf_space;
 	struct isl_apply_fold_data *data = user;
 	isl_bool ok;
 
-	map_dim = isl_map_get_space(data->map);
-	pwf_dim = isl_pw_qpolynomial_fold_get_space(pwf);
-	ok = join_compatible(map_dim, pwf_dim);
-	isl_space_free(map_dim);
-	isl_space_free(pwf_dim);
+	map_space = isl_map_get_space(data->map);
+	pwf_space = isl_pw_qpolynomial_fold_get_space(pwf);
+	ok = join_compatible(map_space, pwf_space);
+	isl_space_free(map_space);
+	isl_space_free(pwf_space);
 
 	if (ok < 0)
 		return isl_stat_error;
