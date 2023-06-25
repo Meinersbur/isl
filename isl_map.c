@@ -4298,7 +4298,7 @@ static isl_stat check_convex_no_locals(__isl_keep isl_map *map)
 }
 
 /* Special case of isl_map_intersect, where both map1 and map2
- * are convex, without any divs and such that either map1 or map2
+ * are convex, without any divs and such that "map2"
  * contains a single constraint.  This constraint is then simply
  * added to the other map.
  */
@@ -4308,9 +4308,6 @@ static __isl_give isl_map *map_intersect_add_constraint(
 	if (check_convex_no_locals(map1) < 0 ||
 	    check_convex_no_locals(map2) < 0)
 		goto error;
-
-	if (map2->p[0]->n_eq + map2->p[0]->n_ineq != 1)
-		return isl_map_intersect(map2, map1);
 
 	map1 = isl_map_cow(map1);
 	if (!map1)
@@ -4370,10 +4367,12 @@ static __isl_give isl_map *map_intersect(__isl_take isl_map *map1,
 	}
 
 	if (is_convex_no_locals(map1) == isl_bool_true &&
-	    is_convex_no_locals(map2) == isl_bool_true &&
-	    (map1->p[0]->n_eq + map1->p[0]->n_ineq == 1 ||
-	     map2->p[0]->n_eq + map2->p[0]->n_ineq == 1))
-		return map_intersect_add_constraint(map1, map2);
+	    is_convex_no_locals(map2) == isl_bool_true) {
+		if (map2->p[0]->n_eq + map2->p[0]->n_ineq == 1)
+			return map_intersect_add_constraint(map1, map2);
+		if (map1->p[0]->n_eq + map1->p[0]->n_ineq == 1)
+			return map_intersect_add_constraint(map2, map1);
+	}
 
 	equal = isl_map_plain_is_equal(map1, map2);
 	if (equal < 0)
