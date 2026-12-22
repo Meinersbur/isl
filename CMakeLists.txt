@@ -23,8 +23,19 @@ file(STRINGS "${ISL_SOURCE_DIR}/configure.ac" configure_ac_init REGEX "AC\_INIT"
 string(REGEX MATCH "\\\[([0-9.]+)\\\]" configure_ac_init_ver "${configure_ac_init}")
 set(ISL_VERSION "${CMAKE_MATCH_1}")
 
-find_package(Clang QUIET)
+find_package(Clang 23...<24 QUIET)
+if (Clang_FOUND)
+  message(STATUS "Found Clang: ${Clang_VERSION}")
+else ()
+  message(STATUS "Clang not found")
+endif ()
+
 find_package(Python QUIET)
+if (Clang_FOUND)
+  message(STATUS "Found Python: ${Python_VERSION}")
+else ()
+  message(STATUS "Python not found")
+endif ()
 
 # See https://cmake.org/cmake/help/latest/module/GNUInstallDirs.html
 include(GNUInstallDirs)
@@ -81,6 +92,17 @@ else ()
   set(ISL_GIT_HEAD_ID "UNKNOWN")
 endif ()
 
+
+set(ISL_ENABLE_BINDINGS OFF)
+if (NOT Clang_FOUND)
+  message(STATUS "Bindings disabled: Clang not found or not the required version
+   Currently only Clang 23 is supported. Use -DClang_DIR=<install-prefix> to point CMake to where it is installed.")
+elseif (NOT Python_FOUND)
+  message(STATUS "Bindings disabled: Python not found")
+else ()
+  message(STATUS "Bindings enabled using Clang ${Clang_VERSION}")
+  set(ISL_ENABLE_BINDINGS ON)
+endif ()
 
 
 # Determine compiler characteristics
@@ -388,7 +410,7 @@ endmacro ()
 
 
 add_isl_executable(isl_test "${ISL_SOURCE_DIR}/isl_test.c")
-if (Clang_FOUND AND Python_FOUND)
+if (ISL_ENABLE_BINDINGS)
   add_isl_executable(isl_test2 "${ISL_SOURCE_DIR}/isl_test2.cc")
   add_dependencies(isl_test2 interface-cpp)
 endif ()
@@ -407,11 +429,7 @@ add_isl_executable(isl_bound "${ISL_SOURCE_DIR}/bound.c")
 add_isl_executable(isl_codegen "${ISL_SOURCE_DIR}/codegen.c")
 
 
-if (NOT Clang_FOUND)
-  message(STATUS "Not generating non-C bindings: No Clang")
-elseif (NOT Python_FOUND)
-  message(STATUS "Not generating non-C bindings: No Python")
-else ()
+if (ISL_ENABLE_BINDINGS)
   add_subdirectory(interface)
 endif ()
 
@@ -432,7 +450,7 @@ endif ()
 add_test(NAME isl_test
   COMMAND "$<TARGET_FILE:isl_test>"
 )
-if (Clang_FOUND AND Python_FOUND)
+if (ISL_ENABLE_BINDINGS) 
   add_test(NAME isl_test2
     COMMAND "$<TARGET_FILE:isl_test2>"
   )
@@ -448,7 +466,7 @@ set(ctest_test_args --output-on-failure)
 include(ProcessorCount)
 ProcessorCount(JOBS)
 if(NOT JOBS EQUAL 0)
-  list(APPEND ctest_test_args --jobs ${JOBS})
+  list(APPEND ctest_test_args -j ${JOBS})
 endif()
 
 if(CMAKE_CONFIGURATION_TYPES)
