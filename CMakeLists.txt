@@ -75,7 +75,7 @@ elseif (EXISTS "${ISL_SOURCE_DIR}/.git" AND "${ISL_SOURCE_DIR}" STREQUAL "${CMAK
   # GetGitRevisionDescription uses CMAKE_CURRENT_SOURCE_DIR to look for the .git directory, so it must refer to ISL's source directory
   include(GetGitRevisionDescription)
   git_describe(ISL_GIT_HEAD_ID)
-elseif ()
+else ()
   # Unknown revision
   # TODO: We could look for a .git and get the revision from HEAD
   set(ISL_GIT_HEAD_ID "UNKNOWN")
