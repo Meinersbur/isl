@@ -28,7 +28,8 @@ target_compile_definitions(extract_interface PRIVATE
   ADDPATH_TAKES_4_ARGUMENTS
   "ISL_CLANG_PREFIX=\"${CLANG_INSTALL_PREFIX}\""
   CREATEPREPROCESSOR_TAKES_TUKIND
-  CREATETARGETINFO_TAKES_SHARED_PTR
+  #CREATETARGETINFO_TAKES_SHARED_PTR
+  CREATEDIAGNOSTICS_TAKES_VFS
   CREATE_FROM_ARGS_TAKES_ARRAYREF
   HAVE_BASIC_DIAGNOSTICOPTIONS_H
   HAVE_DLFCN_H=1
@@ -56,7 +57,7 @@ target_compile_definitions(extract_interface PRIVATE
   getArgType=getParamType
   getNumArgs=getNumParams
 )
-target_link_libraries(extract_interface PRIVATE clangBasic clangAnalysis clangAST clangLex clangEdit clangParse clangSema clangFrontend clangSerialization)
+target_link_libraries(extract_interface PRIVATE clangBasic clangAnalysis clangAST clangLex clangEdit clangParse clangSema clangFrontend clangSerialization clangDriver)
 
 
 set_property(GLOBAL

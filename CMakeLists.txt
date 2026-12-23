@@ -23,7 +23,7 @@ file(STRINGS "${ISL_SOURCE_DIR}/configure.ac" configure_ac_init REGEX "AC\_INIT"
 string(REGEX MATCH "\\\[([0-9.]+)\\\]" configure_ac_init_ver "${configure_ac_init}")
 set(ISL_VERSION "${CMAKE_MATCH_1}")
 
-find_package(Clang 23...<24 QUIET)
+find_package(Clang QUIET)
 if (Clang_FOUND)
   message(STATUS "Found Clang: ${Clang_VERSION}")
 else ()
@@ -95,12 +95,13 @@ endif ()
 
 set(ISL_ENABLE_BINDINGS OFF)
 if (NOT Clang_FOUND)
-  message(STATUS "Bindings disabled: Clang not found or not the required version
-   Currently only Clang 23 is supported. Use -DClang_DIR=<install-prefix> to point CMake to where it is installed.")
+  message(STATUS "Bindings disabled: Clang not found")
 elseif (NOT Python_FOUND)
   message(STATUS "Bindings disabled: Python not found")
+elseif (Clang_VERSION VERSION_LESS "21" OR Clang_VERSION VERSION_GREATER_EQUAL "22")
+   message(STATUS "Bindings disabled: Clang version ${Clang_VERSION} not supported. Currently generating bindings requires Clang 21.")
 else ()
-  message(STATUS "Bindings enabled using Clang ${Clang_VERSION}")
+  message(STATUS "Bindings enabled")
   set(ISL_ENABLE_BINDINGS ON)
 endif ()
 
@@ -290,6 +291,7 @@ set(libisl_common_sources
 	isl_flow.c
 	isl_fold.c
 	isl_hash.c
+	isl_id_set.c
 	isl_id_to_ast_expr.c
 	isl_id_to_id.c
 	isl_id_to_pw_aff.c
