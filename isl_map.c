@@ -1193,6 +1193,22 @@ isl_bool isl_set_is_params(__isl_keep isl_set *set)
 	return isl_space_is_params(set->dim);
 }
 
+/* Check that "set" is a parameter domain.
+ */
+static isl_stat isl_set_check_is_params(__isl_keep isl_set *set)
+{
+	isl_bool is_params;
+
+	is_params = isl_set_is_params(set);
+	if (is_params < 0)
+		return isl_stat_error;
+	else if (!is_params)
+		isl_die(isl_set_get_ctx(set), isl_error_invalid,
+			"expecting parameter domain", return isl_stat_error);
+
+	return isl_stat_ok;
+}
+
 /* Is this map actually a parameter domain?
  * Users should never call this function.  Outside of isl,
  * a map can never be a parameter domain.
@@ -13370,14 +13386,8 @@ static __isl_give isl_map *unbind_params_insert_domain(
 __isl_give isl_set *isl_set_unbind_params(__isl_take isl_set *set,
 	__isl_take isl_multi_id *tuple)
 {
-	isl_bool is_params;
-
-	is_params = isl_set_is_params(set);
-	if (is_params < 0)
+	if (isl_set_check_is_params(set) < 0)
 		set = isl_set_free(set);
-	else if (!is_params)
-		isl_die(isl_set_get_ctx(set), isl_error_invalid,
-			"expecting parameter domain", set = isl_set_free(set));
 	return set_from_map(unbind_params_insert_domain(set, tuple));
 }
 
