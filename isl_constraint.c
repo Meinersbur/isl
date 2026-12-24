@@ -94,7 +94,7 @@ __isl_give isl_constraint *isl_constraint_alloc(int eq,
 	return isl_constraint_alloc_vec(eq, ls, v);
 }
 
-__isl_give isl_constraint *isl_basic_map_constraint(
+static __isl_give isl_constraint *isl_basic_map_constraint(
 	__isl_keep isl_basic_map *bmap, isl_int **line)
 {
 	int eq;
