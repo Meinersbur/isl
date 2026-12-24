@@ -21,9 +21,6 @@ struct isl_constraint {
 __isl_give isl_constraint *isl_constraint_alloc_vec(int eq,
 	__isl_take isl_local_space *ls, __isl_take isl_vec *v);
 
-__isl_give isl_constraint *isl_basic_set_constraint(
-	__isl_keep isl_basic_set *bset, isl_int **line);
-
 void isl_constraint_get_constant(__isl_keep isl_constraint *constraint,
 	isl_int *v);
 void isl_constraint_get_coefficient(__isl_keep isl_constraint *constraint,

@@ -126,7 +126,7 @@ error:
 	return NULL;
 }
 
-__isl_give isl_constraint *isl_basic_set_constraint(
+static __isl_give isl_constraint *isl_basic_set_constraint(
 	__isl_keep isl_basic_set *bset, isl_int **line)
 {
 	return isl_basic_map_constraint(bset_to_bmap(bset), line);
