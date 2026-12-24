@@ -1184,6 +1184,22 @@ isl_bool isl_basic_set_is_params(__isl_keep isl_basic_set *bset)
 	return isl_space_is_params(bset->dim);
 }
 
+/* Check that "bset" is a parameter domain.
+ */
+static isl_stat isl_basic_set_check_is_params(__isl_keep isl_basic_set *bset)
+{
+	isl_bool is_params;
+
+	is_params = isl_basic_set_is_params(bset);
+	if (is_params < 0)
+		return isl_stat_error;
+	else if (!is_params)
+		isl_die(isl_basic_set_get_ctx(bset), isl_error_invalid,
+			"expecting parameter domain", return isl_stat_error);
+
+	return isl_stat_ok;
+}
+
 /* Is this set a parameter domain?
  */
 isl_bool isl_set_is_params(__isl_keep isl_set *set)
@@ -4249,6 +4265,8 @@ __isl_give isl_basic_set *isl_basic_set_intersect(
 __isl_give isl_basic_map *isl_basic_map_intersect_params(
 	__isl_take isl_basic_map *bmap, __isl_take isl_basic_set *bset)
 {
+	if (isl_basic_set_check_is_params(bset) < 0)
+		bset = isl_basic_set_free(bset);
 	return isl_basic_map_intersect(bmap, bset);
 }
 
