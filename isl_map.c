@@ -8868,9 +8868,12 @@ static __isl_give isl_map *map_intersect_set(__isl_take isl_map *map,
 	result = isl_map_alloc_space(space, map->n * set->n, flags);
 	for (i = 0; result && i < map->n; ++i)
 		for (j = 0; j < set->n; ++j) {
-			result = isl_map_add_basic_map(result,
-					fn(isl_basic_map_copy(map->p[i]),
-					    isl_basic_set_copy(set->p[j])));
+			isl_basic_map *part;
+			part = fn(isl_basic_map_copy(map->p[i]),
+					    isl_basic_set_copy(set->p[j]));
+			if (isl_basic_map_is_empty(part) < 0)
+				part = isl_basic_map_free(part);
+			result = isl_map_add_basic_map(result, part);
 			if (!result)
 				break;
 		}
