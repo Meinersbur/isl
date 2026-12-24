@@ -4458,7 +4458,14 @@ __isl_give isl_map *isl_map_intersect_params(__isl_take isl_map *map,
 	__isl_take isl_set *params)
 {
 	isl_map_align_params_set(&map, &params);
+	if (isl_set_check_is_params(params) < 0)
+		goto error;
+
 	return map_intersect_internal(map, params);
+error:
+	isl_map_free(map);
+	isl_set_free(params);
+	return NULL;
 }
 
 __isl_give isl_set *isl_set_intersect_params(__isl_take isl_set *set,
